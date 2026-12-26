@@ -11,6 +11,7 @@
        assets/capa-quiz.webp
        assets/capa-velha.webp
        assets/capa-impostor.webp
+       assets/qr-pix.png
        DeztroDama (3).apk
        DeztroQuiz (2).apk
        DeztroVelha.apk
@@ -69,6 +70,7 @@
     --cyan:#22d3ee;
     --red:#ff2e3f;
     --magenta:#e879f9;
+    --pix:#32bcad;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -122,7 +124,7 @@
   .btn-yt{background:#ff0033;color:#fff;box-shadow:0 10px 30px rgba(255,0,51,.32)}
   .btn-yt:hover{box-shadow:0 14px 36px rgba(255,0,51,.48)}
 
-  main{padding-top:28px;padding-bottom:48px}
+  main{padding-top:28px;padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   section.games{scroll-margin-top:84px}
   .platform-tabs{
     display:grid;grid-template-columns:1fr 1fr;gap:6px;
@@ -144,7 +146,8 @@
     box-shadow:0 10px 28px rgba(124,58,237,.38);
   }
   .tab-btn:focus-visible,.btn:focus-visible,
-  .info-btn:focus-visible,.info-close:focus-visible,.info-box a:focus-visible{
+  .info-btn:focus-visible,.info-close:focus-visible,.info-box a:focus-visible,
+  .pix-tab:focus-visible,.pix-copy:focus-visible,.pix-code:focus-visible{
     outline:3px solid #fff;outline-offset:3px;
   }
   .tab-panel[hidden]{display:none}
@@ -214,6 +217,48 @@
   .info-box a:hover{text-decoration:underline}
   .info-credit{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:.9rem}
 
+  .pix-tab{
+    position:fixed;right:12px;z-index:60;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:84px;padding:6px 6px 5px;
+    appearance:none;cursor:pointer;font:inherit;text-align:center;color:#fff;
+    background:rgba(20,10,51,.93);border:1px solid rgba(50,188,173,.55);border-radius:15px;
+    box-shadow:0 12px 30px rgba(0,0,0,.45);backdrop-filter:blur(8px);
+    transition:transform .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .pix-tab:hover{transform:translateY(-2px);border-color:var(--pix);background:rgba(28,15,68,.96)}
+  .pix-tab:active{transform:scale(.96)}
+  .pix-tab img{width:52px;height:52px;margin:0 auto 3px;border-radius:7px;background:#fff}
+  .pix-tab span{display:block;font-size:.52rem;line-height:1.15;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .pix-box{width:min(430px,100%);text-align:center}
+  .pix-box .info-head{text-align:left}
+  .pix-intro{color:var(--muted);font-size:.98rem;margin:2px 0 16px}
+  .pix-intro b{color:#fff}
+  .pix-qr{
+    width:min(300px,78vw);height:auto;margin:0 auto 18px;
+    border-radius:18px;background:#fff;box-shadow:0 16px 38px rgba(0,0,0,.35);
+  }
+  .pix-label{
+    display:block;text-align:left;margin-bottom:7px;
+    font-size:.82rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--pix);
+  }
+  .pix-code{
+    width:100%;resize:none;overflow-wrap:anywhere;
+    padding:12px 13px;border-radius:14px;
+    background:rgba(255,255,255,.065);border:1px solid var(--line);color:#fff;
+    font:600 .78rem/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .pix-copy{
+    appearance:none;cursor:pointer;font:inherit;
+    width:100%;min-height:52px;margin-top:12px;padding:13px 20px;
+    border:0;border-radius:999px;background:linear-gradient(92deg,var(--pix),var(--cyan));
+    color:#062b27;font-weight:900;font-size:1rem;
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .pix-copy:hover{box-shadow:0 12px 28px rgba(50,188,173,.32)}
+  .pix-copy:active{transform:scale(.98)}
+  .pix-status{min-height:1.45em;margin-top:10px;color:var(--muted);font-size:.9rem;font-weight:700}
+
   .toast{
     position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     transform:translate(-50%,90px);z-index:99;opacity:0;pointer-events:none;
@@ -235,10 +280,13 @@
     .info-overlay{padding:12px;align-items:flex-end}
     .info-box{max-height:88vh;padding:20px 18px 24px}
     .lives .btn{width:100%}
+    .pix-tab{right:10px;width:80px;padding:5px 5px 4px;border-radius:14px}
+    .pix-tab img{width:48px;height:48px}
+    .pix-tab span{font-size:.5rem}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .btn,.toast,.tab-btn,.info-btn,.info-overlay,.info-box{transition:none}
+    .btn,.toast,.tab-btn,.info-btn,.info-overlay,.info-box,.pix-tab,.pix-copy{transition:none}
     .live-dot{animation:none}
   }
 </style>
@@ -420,6 +468,26 @@
   </div>
 </div>
 
+<button class="pix-tab" id="pix-open" type="button" aria-label="Apoie o desenvolvedor pelo Pix. Abrir QR Code de doação" aria-haspopup="dialog" aria-controls="pix-dialog">
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA5AAAAOQAQMAAAB1ggxnAAAABlBMVEURERH////YdsArAAAErElEQVR42u3dwYrkOBAFwGb//597DsMgZeZT7cAuDRJh6KbKZTsOPjzSllJf3z++fSGRSCQSiUQikUgkEolEIpFIJBKJRCKRSORH8qtsf/bt/9e335/78X8+1eP6Nb+///n68Q2JRCKRyP+4rbzcQnSkYc3QefZK1PX7vKa8RCKRSOQLebnnXK8ZV172OrNWlP+ene4lEolEIt/Ly1o/roTcj+/153wmKy+RSCQS+WZe7jViT8R6/vx8vqa8RCKRSOT9edk/9/E+q5rck/M0Msj7SyQSiUS+mJe9avw//pLkXiKRSCTy3rwcE02+Zs0468dTytbasm7uJRKJRCJvri/7fJKZjP3Z7L6vXqeOnq257F4ikUgk8ua83CvK3qOgJ2RKz/lec38mKy+RSCQS+UJepveYp1FAcyTsqc+B8T5IJBKJfLG+rE9iU82YOuL1EbK5ZpWXSCQSiXyhvlzf6q9zpOscA5vfVu7XUF8ikUgk8o28zGNkZ6b2TngrP/MY234N9xKJRCKRd9eXs7LsXe/2XNxrzb3m3L/1eSnyEolEIpH315ezlkxd1FMHn5SNtRaVl0gkEol8JS/zuiL1uF57zpmX842l+hKJRCKRb+VlTbbet2DO1pypmUbUykskEolEvpSXey6uRJzrfKV3lWk96dkZSF4ikUgk8va83PfNN5epM8F8Ejvfa5pPgkQikciX8jKn43wi25O0H1PrzJS27iUSiUQib8/LVCGeOqmvWrRfMT+zlZdIJBKJfCEvZ/fX0yrQ+Zi+f+anvEQikUjk7XmZ3kCmNS/nCNiZnqk+lZdIJBKJfKO+zDmZ5lz2Z60pNftbTXmJRCKRyDfysu5Z2ZdXKOnZ+rnzj/E+SCQSiXwjL8/VYu5wl6rJPAqody5wL5FIJBJ5c16eV4WeyZnmi8x0TeNu5SUSiUQib87L+rmm3entZjozrYUpL5FIJBL5Tl6mNUpOK5f0XrK5D3taBUxeIpFIJPL2vJzPUz/tXVfI65n0X+UlEolEIl+qLz+NmJ2zNXNX9dSdXV4ikUgk8v68zBViek7bn7X257S9wuxHupdIJBKJvLm+nLXhnnW9Y0E/d551GiHkXiKRSCTy5rzMfWBPq0inNaL3zD2tjykvkUgkEnl7XtY6cnb3mZ1j+29pdmZ/buteIpFIJPLmvKypt3+fszNnpbnn7NqXxgq5l0gkEom8Ny9P3Qf+5p1kutba139zL5FIJBJ5c17OTuufV/TKiVnPTlWpe4lEIpHIu/Nyfd/T79wzNo35Se82jY9FIpFI5Ct52TNuruSVRtDOuSh5XUx5iUQikchX6svTOiVzfGytMWua5vUvvb9EIpFI5Ev1Za8ba9eCve6cq16mmZyzFpWXSCQSibw7L/NsyU8zSvYE3evPVGeqL5FIJBL5Sl721Dv37tnP7uNoZ62qvkQikUjky3m5f1uf03vM2UevJqq8RCKRSOSredl/rU9a57Fpnmba3EskEolE3p2Xc8RO73nXU3Gm5GnlS/UlEolEIt/Iy7r3fMRpzOyqN1ONKi+RSCQS+UJe/tyGRCKRSCQSiUQikUgkEolEIpFIJBKJRCKRcfsFZTc0Wi/8FkgAAAAASUVORK5CYII=" alt="" width="912" height="912">
+  <span>Apoie o<br>desenvolvedor</span>
+</button>
+
+<div class="info-overlay" id="pix-overlay" hidden>
+  <div class="info-box pix-box" id="pix-dialog" role="dialog" aria-modal="true" aria-labelledby="pix-title">
+    <div class="info-head">
+      <h2 id="pix-title">Apoie o desenvolvedor</h2>
+      <button class="info-close" id="pix-close" type="button" aria-label="Fechar QR Code Pix">✕</button>
+    </div>
+    <p class="pix-intro">Doe <b>o valor que quiser</b> pelo Pix. É só apontar a câmera para o QR Code ou usar o copia e cola.</p>
+    <img class="pix-qr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA5AAAAOQAQMAAAB1ggxnAAAABlBMVEURERH////YdsArAAAErElEQVR42u3dwYrkOBAFwGb//597DsMgZeZT7cAuDRJh6KbKZTsOPjzSllJf3z++fSGRSCQSiUQikUgkEolEIpFIJBKJRCKRSORH8qtsf/bt/9e335/78X8+1eP6Nb+///n68Q2JRCKRyP+4rbzcQnSkYc3QefZK1PX7vKa8RCKRSOQLebnnXK8ZV172OrNWlP+ene4lEolEIt/Ly1o/roTcj+/153wmKy+RSCQS+WZe7jViT8R6/vx8vqa8RCKRSOT9edk/9/E+q5rck/M0Msj7SyQSiUS+mJe9avw//pLkXiKRSCTy3rwcE02+Zs0468dTytbasm7uJRKJRCJvri/7fJKZjP3Z7L6vXqeOnq257F4ikUgk8ua83CvK3qOgJ2RKz/lec38mKy+RSCQS+UJepveYp1FAcyTsqc+B8T5IJBKJfLG+rE9iU82YOuL1EbK5ZpWXSCQSiXyhvlzf6q9zpOscA5vfVu7XUF8ikUgk8o28zGNkZ6b2TngrP/MY234N9xKJRCKRd9eXs7LsXe/2XNxrzb3m3L/1eSnyEolEIpH315ezlkxd1FMHn5SNtRaVl0gkEol8JS/zuiL1uF57zpmX842l+hKJRCKRb+VlTbbet2DO1pypmUbUykskEolEvpSXey6uRJzrfKV3lWk96dkZSF4ikUgk8va83PfNN5epM8F8Ejvfa5pPgkQikciX8jKn43wi25O0H1PrzJS27iUSiUQib8/LVCGeOqmvWrRfMT+zlZdIJBKJfCEvZ/fX0yrQ+Zi+f+anvEQikUjk7XmZ3kCmNS/nCNiZnqk+lZdIJBKJfKO+zDmZ5lz2Z60pNftbTXmJRCKRyDfysu5Z2ZdXKOnZ+rnzj/E+SCQSiXwjL8/VYu5wl6rJPAqody5wL5FIJBJ5c16eV4WeyZnmi8x0TeNu5SUSiUQib87L+rmm3entZjozrYUpL5FIJBL5Tl6mNUpOK5f0XrK5D3taBUxeIpFIJPL2vJzPUz/tXVfI65n0X+UlEolEIl+qLz+NmJ2zNXNX9dSdXV4ikUgk8v68zBViek7bn7X257S9wuxHupdIJBKJvLm+nLXhnnW9Y0E/d551GiHkXiKRSCTy5rzMfWBPq0inNaL3zD2tjykvkUgkEnl7XtY6cnb3mZ1j+29pdmZ/buteIpFIJPLmvKypt3+fszNnpbnn7NqXxgq5l0gkEom8Ny9P3Qf+5p1kutba139zL5FIJBJ5c17OTuufV/TKiVnPTlWpe4lEIpHIu/Nyfd/T79wzNo35Se82jY9FIpFI5Ct52TNuruSVRtDOuSh5XUx5iUQikchX6svTOiVzfGytMWua5vUvvb9EIpFI5Ev1Za8ba9eCve6cq16mmZyzFpWXSCQSibw7L/NsyU8zSvYE3evPVGeqL5FIJBL5Sl721Dv37tnP7uNoZ62qvkQikUjky3m5f1uf03vM2UevJqq8RCKRSOSredl/rU9a57Fpnmba3EskEolE3p2Xc8RO73nXU3Gm5GnlS/UlEolEIt/Iy7r3fMRpzOyqN1ONKi+RSCQS+UJe/tyGRCKRSCQSiUQikUgkEolEIpFIJBKJRCKRcfsFZTc0Wi/8FkgAAAAASUVORK5CYII=" alt="QR Code Pix para apoiar o desenvolvedor, com valor livre" width="912" height="912">
+    <label class="pix-label" for="pix-code">Pix copia e cola</label>
+    <textarea class="pix-code" id="pix-code" rows="4" readonly>00020126580014br.gov.bcb.pix0136a52cf5c7-ae7e-4416-a254-3f17d8fb69335204000053039865802BR5925DOUGLAS OLIVEIRA DA SILVA6006BRASIL62070503***6304C91E</textarea>
+    <button class="pix-copy" id="pix-copy" type="button">Copiar código Pix</button>
+    <p class="pix-status" id="pix-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -489,8 +557,61 @@
   infoOverlay.addEventListener('click', function (event) {
     if (event.target === infoOverlay) closeInfo();
   });
+  var pixOpen = document.getElementById('pix-open');
+  var pixOverlay = document.getElementById('pix-overlay');
+  var pixClose = document.getElementById('pix-close');
+  var pixCode = document.getElementById('pix-code');
+  var pixCopy = document.getElementById('pix-copy');
+  var pixStatus = document.getElementById('pix-status');
+
+  function openPix() {
+    pixStatus.textContent = '';
+    pixOverlay.hidden = false;
+    requestAnimationFrame(function () {
+      pixOverlay.classList.add('open');
+      pixClose.focus();
+    });
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePix() {
+    pixOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+    setTimeout(function () { pixOverlay.hidden = true; }, 200);
+    pixOpen.focus();
+  }
+
+  pixOpen.addEventListener('click', openPix);
+  pixClose.addEventListener('click', closePix);
+  pixOverlay.addEventListener('click', function (event) {
+    if (event.target === pixOverlay) closePix();
+  });
+  pixCopy.addEventListener('click', function () {
+    var code = pixCode.value.trim();
+    function copied() {
+      pixStatus.textContent = 'Código Pix copiado. Cole no app do seu banco.';
+    }
+    function fallbackCopy() {
+      pixCode.focus();
+      pixCode.select();
+      pixCode.setSelectionRange(0, pixCode.value.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+      pixStatus.textContent = ok
+        ? 'Código Pix copiado. Cole no app do seu banco.'
+        : 'Código selecionado. Copie e cole no app do seu banco.';
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(code).then(copied).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && !infoOverlay.hidden) closeInfo();
+    if (event.key !== 'Escape') return;
+    if (!pixOverlay.hidden) closePix();
+    else if (!infoOverlay.hidden) closeInfo();
   });
 
   var toast = document.getElementById('toast');
